@@ -196,7 +196,7 @@
 
   /* Tiles: horizontal swipe */
   .csempe-fulek { display:flex; gap:6px; margin:4px 0 8px; }
-  .csempe-fulek button { flex:1; font:inherit; font-size:.78rem; line-height:1.15; font-weight:600; padding:7px 3px; border-radius:999px; border:1px solid var(--line); background:var(--card); color:var(--muted); cursor:pointer; }
+  .csempe-fulek button { flex:1; min-width:0; font:inherit; font-size:.72rem; line-height:1.15; font-weight:600; padding:7px 2px; overflow-wrap:anywhere; border-radius:999px; border:1px solid var(--line); background:var(--card); color:var(--muted); cursor:pointer; }
   .csempe-fulek button.akt { background:var(--accent); border-color:var(--accent); color:#fff; }
   .csempe-sav { display:flex; gap:12px; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; align-items:flex-start; margin:0 -16px; padding:0 16px; scroll-padding:0 16px; }
   .csempe-sav::-webkit-scrollbar { display:none; }
@@ -337,6 +337,39 @@
   .szall-uzenet { min-height:1.3em; margin-top:10px; font-weight:700; text-align:center; color:var(--err); }
   .szall-uzenet.ok { color:var(--ok); }
   .szall-kesz { width:56px; height:56px; margin:6px auto 10px; border-radius:50%; background:var(--zold); color:#fff; font-size:1.8rem; display:flex; align-items:center; justify-content:center; }
+  /* Since the last delivery */
+  .szo-fej { display:flex; align-items:center; gap:12px; }
+  .szo-kamion { font-size:2rem; line-height:1; }
+  .szo-erk { font-size:1.9rem; font-weight:900; color:var(--sarga); font-variant-numeric:tabular-nums; line-height:1; }
+  .szo-erk small { font-size:.8rem; font-weight:600; color:var(--muted); display:block; margin-top:3px; }
+  .szo-adatok { display:grid; grid-template-columns:auto 1fr; gap:3px 12px; margin-top:10px; font-size:.85rem; }
+  .szo-adatok span { color:var(--muted); }
+  .szo-adatok b { text-align:right; font-variant-numeric:tabular-nums; font-weight:600; }
+  .szo-adatok a { color:var(--accent); }
+  .szo-meter { margin-top:14px; }
+  .szo-szam { display:flex; justify-content:space-between; align-items:baseline; }
+  .szo-szam b { font-size:1.5rem; font-weight:900; font-variant-numeric:tabular-nums; }
+  .szo-szam span { color:var(--muted); font-size:.85rem; font-variant-numeric:tabular-nums; }
+  .szo-sav { position:relative; height:16px; border-radius:8px; background:var(--bg); border:1px solid var(--line); overflow:hidden; margin-top:6px; }
+  .szo-sav u { position:absolute; left:0; top:0; bottom:0; width:0; border-radius:8px;
+               background:linear-gradient(90deg, var(--sarga), var(--narancs)); transition:width 1.4s cubic-bezier(.2,.8,.2,1); }
+  .szo-sav u::after { content:''; position:absolute; inset:0; background:linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent);
+                      transform:translateX(-100%); animation:szo-feny 2.2s 1.4s ease-in-out infinite; }
+  @keyframes szo-feny { to { transform:translateX(100%); } }
+  .szo-megj { font-size:.8rem; color:var(--muted); margin-top:4px; }
+  .szo-alcim { margin:14px 0 6px; font-size:.75rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+  .szo-gep { display:grid; grid-template-columns:104px 1fr auto; gap:8px; align-items:center; font-size:.85rem; margin:5px 0; }
+  .szo-gep b { font-weight:800; font-size:.8rem; overflow-wrap:anywhere; }
+  .szo-gep .gs { height:10px; border-radius:5px; background:var(--bg); overflow:hidden; }
+  .szo-gep .gs u { display:block; height:100%; width:0; border-radius:5px; background:var(--accent); transition:width 1s cubic-bezier(.2,.8,.2,1); }
+  .szo-gep .gs u.kim { background:var(--narancs); }
+  .szo-gep em { font-style:normal; font-variant-numeric:tabular-nums; color:var(--muted); white-space:nowrap; }
+  .szo-gep em strong { color:var(--text); }
+  .szo-lista .naplo-sor { opacity:0; transform:translateY(6px); }
+  .szo-lista.anim .naplo-sor { animation:szo-be .45s ease forwards; }
+  .szo-lista:not(.anim) .naplo-sor { opacity:1; transform:none; }
+  @keyframes szo-be { to { opacity:1; transform:none; } }
+  @media (prefers-reduced-motion: reduce) { .szo-sav u, .szo-gep .gs u { transition:none; } .szo-sav u::after { animation:none; } .szo-lista .naplo-sor { animation:none !important; opacity:1; transform:none; } }
   /* UNRECORDED fix */
   .naplo-sor.kimaradt { border:1.5px solid var(--narancs); border-radius:10px; padding:7px 8px; margin:4px 0; background:color-mix(in srgb, var(--narancs) 8%, transparent); }
   .naplo-sor.kimaradt .s2 { align-items:center; }
@@ -384,7 +417,7 @@
 <body>
 <main>
   <h1>LHDK Avgas Refueling</h1>
-  <div class="copyright">© 2026 LHDK Fuel App by Adam Fulop <span class="verzio">v2.2.1</span></div>
+  <div class="copyright">© 2026 LHDK Fuel App by Adam Fulop <span class="verzio">v2.3.0</span></div>
 
   <div class="felso-sor">
     <section class="card tartaly-kartya" id="tartalyKartya">
@@ -509,9 +542,13 @@
   </div>
 
   <nav class="csempe-fulek" id="csempeFulek">
-    <button type="button" data-i="0">Monthly</button><button type="button" data-i="1">Refuel log</button><button type="button" data-i="2">Forecast</button><button type="button" data-i="3" id="egyediFul">Private stock</button>
+    <button type="button" data-i="0" id="szallFul">Delivery</button><button type="button" data-i="1">Monthly</button><button type="button" data-i="2">Refuel log</button><button type="button" data-i="3">Forecast</button><button type="button" data-i="4" id="egyediFul">Private stock</button>
   </nav>
   <div class="csempe-sav" id="csempeSav" hidden>
+    <section class="card csempe szo-kartya" aria-label="Since the last delivery">
+      <div class="csempe-fej"><b>Since the last delivery</b><span id="szoDatum"></span></div>
+      <div id="szoTartalom"></div>
+    </section>
     <section class="card csempe torta-kartya" aria-label="Fuel by aircraft per month">
       <div class="torta-fej">
         <div class="torta-cim"><b id="tortaHo">–</b><span id="tortaOssz"></span></div>
@@ -540,7 +577,7 @@
       <div class="egyedi-lista" id="egyediLista"></div>
     </section>
   </div>
-  <div class="csempe-pottyok" id="csempePottyok" hidden><i class="akt"></i><i></i><i></i><i></i></div>
+  <div class="csempe-pottyok" id="csempePottyok" hidden><i class="akt"></i><i></i><i></i><i></i><i></i></div>
 
 </main>
 
@@ -706,6 +743,7 @@ const STATIK = {
   'Password': 'Jelszó', 'Unlock': 'Belépés', 'Quantity received (litres)': 'Érkezett mennyiség (liter)', 'Quantity received': 'Érkezett mennyiség',
   'Received by': 'Átvevő', 'Delivery note photo': 'Szállítólevél fotó', '📷 Take photo': '📷 Fotó készítése', 'New photo': 'Új fotó',
   'New tank quantity': 'Új készlet', 'Meter reading after filling': 'Óraállás a betöltés után', 'Start-up spill': 'Beüzemelési kifolyás', 'Done': 'Kész', 'Loading…': 'Betöltés…',
+  'Since the last delivery': 'A legutóbbi szállítás óta',
   'Private stock': 'Egyedi készletek', 'Fix UNRECORDED': 'UNRECORDED pótlása', '+ Add another refuel': '+ Újabb tankolás', 'Fixed': 'Pótolva', 'Yes': 'Igen', 'No': 'Nem', 'Under test': 'Tesztelés alatt',
   'This feature is still being tested – the figures in it do not reflect reality.': 'Ez a funkció még tesztelés alatt áll – a benne szereplő adatok nem fedik a valóságot.',
   // attributes
@@ -727,6 +765,7 @@ function statikFordit() {
   document.title = 'LHDK Avgas Tankolás';
   const cs = document.getElementById('szallCsempeSzoveg'); if (cs) cs.textContent = 'Szállítás';   // short label fits the tile
   const ef = document.getElementById('egyediFul'); if (ef) ef.textContent = 'Egyedi készlet';
+  const sf = document.getElementById('szallFul'); if (sf) sf.textContent = 'Szállítás';
 }
 statikFordit();
 // server messages (the server answers in English)
@@ -1076,6 +1115,8 @@ function csempeAkt() {
   const sav = $('csempeSav'), i = Math.round(sav.scrollLeft / Math.max(1, sav.children[0].offsetWidth + 12));
   [...$('csempePottyok').children].forEach((p, j) => p.classList.toggle('akt', j === i));
   [...$('csempeFulek').children].forEach((b, j) => b.classList.toggle('akt', j === i));
+  if (i === 0 && !szoAnimalva) { szoAnimalva = true; szoRajz(true); }
+  if (i !== 0) szoAnimalva = false;
 }
 $('csempeSav').addEventListener('scroll', () => requestAnimationFrame(csempeAkt), { passive: true });
 // tiles are hidden until a tab is tapped; tapping the active tab again hides them
@@ -1088,7 +1129,7 @@ $('csempeFulek').addEventListener('click', e => {
     return;
   }
   const voltRejtve = sav.hidden;
-  if (i === '3' && EGYEDI_TESZT) $('tesztAblak').hidden = false;      // temporary: feature under test
+  if (i === '4' && EGYEDI_TESZT) $('tesztAblak').hidden = false;      // temporary: feature under test
   sav.hidden = false; $('csempePottyok').hidden = false;
   [...$('csempeFulek').children].forEach(b => b.classList.toggle('akt', b === gomb));
   sav.scrollTo({ left: +i * (sav.children[0].offsetWidth + 12), behavior: voltRejtve ? 'auto' : 'smooth' });
@@ -1188,6 +1229,63 @@ function ekValaszt(v) {
 }
 $('ekIgen').addEventListener('click', () => ekValaszt(true));
 $('ekNem').addEventListener('click', () => ekValaszt(false));
+
+// --- Since the last delivery: delivery details + everything refuelled since (animated) ---
+let szallAdat = null, szoAnimalva = false;
+function szoRajz(anim) {
+  const box = $('szoTartalom'); if (!box) return;
+  const e = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  const d = szallAdat;
+  if (!d) { $('szoDatum').textContent = ''; box.innerHTML = '<div class="naplo-ures">' + L('No delivery recorded yet.', 'Még nincs rögzített szállítás.') + '</div>'; return; }
+  $('szoDatum').textContent = d.d + (d.t ? ' ' + d.t : '');
+  const tank = d.tankolva || 0, arany = d.liter > 0 ? tank / d.liter : 0, marad = Math.max(0, d.liter - tank);
+  const gepek = {};
+  (d.tetelek || []).forEach(x => { gepek[x.g] = (gepek[x.g] || 0) + x.l; });
+  const gl = Object.entries(gepek).sort((a, b) => b[1] - a[1]), max = gl.length ? gl[0][1] : 1;
+  const gepNev = g => g === 'UNRECORDED' ? 'UNRECORDED' : g.replace(/\((foreign)\)$/, L('(foreign)', '(idegen)'));
+  box.innerHTML = `
+    <div class="szo-fej"><div class="szo-kamion">🚚</div>
+      <div class="szo-erk">${fmt(Math.round(d.liter))} l<small>${L('arrived', 'érkezett')} · ${e(d.d)}${d.t ? ' ' + e(d.t) : ''}</small></div></div>
+    <div class="szo-adatok">
+      <span>${L('Received by', 'Átvevő')}</span><b>${e(d.atvevo)}</b>
+      ${d.ora ? `<span>${L('Meter after filling', 'Óraállás betöltés után')}</span><b>${egesz(d.ora)}</b>` : ''}
+      ${d.kifolyas > 0 ? `<span>${L('Start-up spill', 'Beüzemelési kifolyás')}</span><b>${fmt(d.kifolyas)} l</b>` : ''}
+      <span>${L('Tank', 'Tartály')}</span><b>${fmt(Math.round(d.elotte))} → ${fmt(Math.round(d.utana))} l</b>
+      ${d.foto ? `<span>${L('Delivery note', 'Szállítólevél')}</span><b><a href="${e(d.foto)}" target="_blank" rel="noopener">📷 ${L('open', 'megnyitás')}</a></b>` : ''}
+    </div>
+    <div class="szo-meter">
+      <div class="szo-szam"><b id="szoSzamlalo">${anim ? 0 : fmt(Math.round(tank))} l</b><span>${L('refuelled since', 'tankolva azóta')} · ${Math.round(arany * 100)}%</span></div>
+      <div class="szo-sav"><u id="szoSav"></u></div>
+      <div class="szo-megj">${tank > d.liter
+        ? L(`More than the delivered ${fmt(Math.round(d.liter))} l – the earlier stock was used too.`, `Több, mint az érkezett ${fmt(Math.round(d.liter))} l – a korábbi készletből is fogyott.`)
+        : L(`${fmt(Math.round(marad))} l of this delivery left`, `${fmt(Math.round(marad))} l maradt ebből a szállításból`)} · ${(d.tetelek || []).length} ${L('refuels', 'tankolás')}</div>
+    </div>
+    ${gl.length ? `<div class="szo-alcim">${L('By aircraft', 'Gépenként')}</div>` + gl.map(([g, l]) =>
+      `<div class="szo-gep"><b>${e(gepNev(g))}</b><div class="gs"><u class="${g === 'UNRECORDED' ? 'kim' : ''}" data-w="${(l / max * 100).toFixed(1)}"></u></div><em><strong>${fmt(Math.round(l))} l</strong> · ${tank > 0 ? Math.round(l / tank * 100) : 0}%</em></div>`).join('') : ''}
+    <div class="szo-alcim">${L('Refuels since the delivery', 'Tankolások a szállítás óta')}</div>
+    <div class="naplo-lista szo-lista" id="szoLista"></div>`;
+  const lista = $('szoLista');
+  if (!(d.tetelek || []).length) lista.innerHTML = '<div class="naplo-ures">' + L('No refuels since the delivery yet.', 'A szállítás óta még nem volt tankolás.') + '</div>';
+  (d.tetelek || []).forEach((x, i) => {
+    const sor = naploSorElem(Object.assign({}, x, { g: gepNev(x.g) }));
+    if (anim) sor.style.animationDelay = (0.5 + Math.min(i, 15) * 0.06) + 's';
+    lista.append(sor);
+  });
+  const vegso = () => {
+    $('szoSav').style.width = Math.min(100, arany * 100).toFixed(1) + '%';
+    box.querySelectorAll('.szo-gep u').forEach((u, i) => { u.style.transitionDelay = (0.2 + i * 0.08) + 's'; u.style.width = u.dataset.w + '%'; });
+  };
+  if (!anim) {
+    box.querySelectorAll('.szo-sav u, .szo-gep u').forEach(u => { u.style.transition = 'none'; });
+    vegso(); return;
+  }
+  lista.classList.add('anim');
+  requestAnimationFrame(() => requestAnimationFrame(vegso));
+  const kezd = performance.now(), cel = Math.round(tank), sz = $('szoSzamlalo');
+  const lep = most => { const p = Math.min(1, (most - kezd) / 1400), v = 1 - Math.pow(1 - p, 3);
+    if (sz) sz.textContent = fmt(Math.round(cel * v)) + ' l'; if (p < 1) requestAnimationFrame(lep); };
+  requestAnimationFrame(lep);
+}
 
 // --- UNRECORDED fix: split one UNRECORDED row into 1…10 real refuels (liters and meter chain stay the same) ---
 let potSor = null, potJelszoErtek = '', potLista = [];
@@ -1578,6 +1676,7 @@ function adatAlkalmaz(d) {
   if (Array.isArray(d.napi)) { napi = d.napi; grafikon(); }
   if (Array.isArray(d.utolsok)) { utolsok = d.utolsok; utolso5(); }
   egyediRegiSzerver = !('egyedi' in d); if (egyediRegiSzerver) egyediRajz();
+  if ('szallitas' in d) { szallAdat = d.szallitas; szoRajz(false); }
   if (Array.isArray(d.egyedi)) {
     egyedi = JSON.parse(JSON.stringify(d.egyedi));
     sorban().forEach(x => { if (x.egyediNev) egyediLevon(x.egyediNev, { lajstrom: x.g, nev: x.nev, zaro: x.zaro, hobbs: x.hobbs }, x.l, true); });

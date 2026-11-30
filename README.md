@@ -149,3 +149,8 @@ A táblázat, az e-mailek és a lajstromok nem változnak; az „UNRECORDED” j
 - A script az UNRECORDED sort átírja (és szükség esetén alá újabb sorokat szúr be) úgy, hogy az óraállás-lánc folytonos marad.
   A literek összege, a készlet és az utolsó óraállás **nem változik**. Megjegyzés: „Pótolva az appból <dátum> … (eredetileg UNRECORDED X l)”.
 - Már pótolt sort nem ír felül; csak internettel működik.
+
+## Szállítás óta (v2.3.0-tól)
+- Az alsó fülek közül a bal szélső: **Szállítás** – a legutóbbi üzemanyag-érkezés adatai (mennyiség, átvevő, óraállás betöltés után,
+  beüzemelési kifolyás, tartály előtte → utána, szállítólevél fotó), és animáltan az azóta tankolt mennyiség: összesen, gépenként és tételesen (lajstrom, név).
+- „Azóta” = a betöltés utáni óraállás fölötti tankolások (régebbi szállításnál a rögzítés ideje szerint). A beüzemelési kifolyás nem számít bele, az UNRECORDED igen.

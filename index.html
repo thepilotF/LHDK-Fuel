@@ -337,6 +337,27 @@
   .szall-uzenet { min-height:1.3em; margin-top:10px; font-weight:700; text-align:center; color:var(--err); }
   .szall-uzenet.ok { color:var(--ok); }
   .szall-kesz { width:56px; height:56px; margin:6px auto 10px; border-radius:50%; background:var(--zold); color:#fff; font-size:1.8rem; display:flex; align-items:center; justify-content:center; }
+  /* UNRECORDED fix */
+  .naplo-sor.kimaradt { border:1.5px solid var(--narancs); border-radius:10px; padding:7px 8px; margin:4px 0; background:color-mix(in srgb, var(--narancs) 8%, transparent); }
+  .naplo-sor.kimaradt .s2 { align-items:center; }
+  .potlas-gomb { margin-left:auto; border:0; border-radius:8px; background:var(--narancs); color:#fff; font:inherit; font-size:.78rem; font-weight:700; padding:4px 10px; cursor:pointer; }
+  .pot-info { display:grid; grid-template-columns:auto 1fr; gap:4px 12px; padding:10px 12px; border-radius:10px; background:var(--bg); border:1px solid var(--line); font-size:.95rem; }
+  .pot-info b { text-align:right; font-variant-numeric:tabular-nums; }
+  .pot-resz { margin-top:12px; padding:10px 12px 12px; border:1.5px solid var(--line); border-radius:12px; }
+  .pot-resz-fej { display:flex; justify-content:space-between; align-items:center; font-weight:800; }
+  .pot-resz-fej button { border:0; background:none; color:var(--muted); font-size:1.1rem; cursor:pointer; padding:2px 6px; }
+  .pot-resz label { display:block; font-size:.85rem; color:var(--muted); margin:8px 0 3px; }
+  .pot-ket { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .pot-resz input[readonly] { background:var(--bg); color:var(--muted); }
+  .pot-egyedi { margin-top:8px; font-size:.88rem; line-height:1.35; }
+  .pot-egyedi .ek-gombok { display:flex; gap:8px; margin-top:6px; }
+  .pot-egyedi .ek-gombok button { flex:1; height:40px; border-radius:10px; border:2px solid var(--line); background:var(--card); color:var(--text); font:inherit; font-weight:700; cursor:pointer; }
+  .pot-egyedi .ek-gombok button.val { border-color:var(--accent); background:var(--accent); color:#fff; }
+  .pot-egyedi.hiba .ek-gombok button { border-color:var(--piros); }
+  .pot-maradek { margin-top:12px; text-align:center; font-weight:700; font-variant-numeric:tabular-nums; }
+  .pot-maradek.jo { color:var(--zold); }
+  .pot-maradek.rossz { color:var(--piros); }
+  .pot-uj { width:100%; margin-top:10px; height:46px; border-radius:10px; border:1.5px dashed var(--accent); background:transparent; color:var(--accent); font:inherit; font-weight:700; cursor:pointer; }
   .szall-osszeg { display:grid; grid-template-columns:auto 1fr; gap:8px 14px; margin:0; font-size:1rem; }
   .szall-osszeg dt { color:var(--muted); }
   .szall-osszeg dd { margin:0; font-weight:700; text-align:right; font-variant-numeric:tabular-nums; }
@@ -363,7 +384,7 @@
 <body>
 <main>
   <h1>LHDK Avgas Refueling</h1>
-  <div class="copyright">© 2026 LHDK Fuel App by Adam Fulop <span class="verzio">v2.1.1</span></div>
+  <div class="copyright">© 2026 LHDK Fuel App by Adam Fulop <span class="verzio">v2.2.0</span></div>
 
   <div class="felso-sor">
     <section class="card tartaly-kartya" id="tartalyKartya">
@@ -561,6 +582,32 @@
   </div>
 </div>
 
+<!-- UNRECORDED fix (password = fuel delivery password) -->
+<div class="szall-hatter" id="potAblak" hidden>
+  <div class="szall-panel" role="dialog" aria-modal="true" aria-labelledby="potCim">
+    <div class="szall-fej"><b id="potCim">Fix UNRECORDED</b><button type="button" class="szall-x" id="potBezar" aria-label="Close">✕</button></div>
+    <div class="szall-lepes" id="potLepes1">
+      <label for="potJelszo">Password</label>
+      <input id="potJelszo" type="password" autocomplete="off">
+      <button type="button" class="szall-gomb" id="potBelep">Unlock</button>
+    </div>
+    <div class="szall-lepes" id="potLepes2" hidden>
+      <div class="pot-info" id="potInfo"></div>
+      <div id="potReszek"></div>
+      <button type="button" class="pot-uj" id="potUjResz">+ Add another refuel</button>
+      <div class="pot-maradek" id="potMaradek"></div>
+      <button type="button" class="szall-gomb" id="potMent">Save</button>
+    </div>
+    <div class="szall-lepes" id="potLepes3" hidden>
+      <div class="szall-kesz">✓</div>
+      <div style="text-align:center;font-size:1.2rem;font-weight:800" id="potKeszCim">Fixed</div>
+      <p style="text-align:center;color:var(--muted)" id="potKeszSzoveg"></p>
+      <button type="button" class="szall-gomb" id="potOk">OK</button>
+    </div>
+    <div class="szall-uzenet" id="potUzenet"></div>
+  </div>
+</div>
+
 <!-- Private stock: temporary "under test" notice -->
 <div class="szall-hatter" id="tesztAblak" hidden>
   <div class="szall-panel" role="alertdialog" aria-modal="true" aria-labelledby="tesztCim">
@@ -659,7 +706,7 @@ const STATIK = {
   'Password': 'Jelszó', 'Unlock': 'Belépés', 'Quantity received (litres)': 'Érkezett mennyiség (liter)', 'Quantity received': 'Érkezett mennyiség',
   'Received by': 'Átvevő', 'Delivery note photo': 'Szállítólevél fotó', '📷 Take photo': '📷 Fotó készítése', 'New photo': 'Új fotó',
   'New tank quantity': 'Új készlet', 'Meter reading after filling': 'Óraállás a betöltés után', 'Start-up spill': 'Beüzemelési kifolyás', 'Done': 'Kész', 'Loading…': 'Betöltés…',
-  'Private stock': 'Egyedi készletek', 'Yes': 'Igen', 'No': 'Nem', 'Under test': 'Tesztelés alatt',
+  'Private stock': 'Egyedi készletek', 'Fix UNRECORDED': 'UNRECORDED pótlása', '+ Add another refuel': '+ Újabb tankolás', 'Fixed': 'Pótolva', 'Yes': 'Igen', 'No': 'Nem', 'Under test': 'Tesztelés alatt',
   'This feature is still being tested – the figures in it do not reflect reality.': 'Ez a funkció még tesztelés alatt áll – a benne szereplő adatok nem fedik a valóságot.',
   // attributes
   'Tank level': 'Tartályszint', 'Fuel delivery (password protected)': 'Üzemanyag-szállítás (jelszóval védett)',
@@ -697,6 +744,9 @@ function hibaFord(h) {
     [/^Invalid quantity\.$/, 'Érvénytelen mennyiség.'], [/^Missing receiver name\.$/, 'Hiányzik az átvevő neve.'],
     [/^Missing delivery note photo\.$/, 'Hiányzik a szállítólevél fotója.'],
     [/^Missing meter reading after filling\.$/, 'Hiányzik a betöltés utáni óraállás.'],
+    [/^This entry was not found\.$/, 'Ez a bejegyzés nem található.'], [/^This entry has already been fixed\.$/, 'Ezt a bejegyzést már pótolták.'],
+    [/^Add 1 to 10 refuels\.$/, '1–10 tankolást adj meg.'],
+    [/^The parts must add up to (.+) l \(now (.+) l\)\.$/, 'A részek összege legyen $1 l (most $2 l).'],
     [/^Meter reading after filling \((.+)\) is lower than the last one \((.+)\)\.$/, 'A betöltés utáni óraállás ($1) kisebb az utolsónál ($2).'],
     [/^Meter reading after filling is (.+) l above the last one.*/, 'A betöltés utáni óraállás $1 l-rel több az utolsónál – ellenőrizd.'], [/^Unknown error$/, 'Ismeretlen hiba']];
   for (const [re, hu] of T) if (re.test(h)) return h.replace(re, hu);
@@ -1139,6 +1189,125 @@ function ekValaszt(v) {
 $('ekIgen').addEventListener('click', () => ekValaszt(true));
 $('ekNem').addEventListener('click', () => ekValaszt(false));
 
+// --- UNRECORDED fix: split one UNRECORDED row into 1…10 real refuels (liters and meter chain stay the same) ---
+let potSor = null, potJelszoErtek = '', potLista = [];
+const potEsc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+function potUz(t, ok) { $('potUzenet').textContent = t || ''; $('potUzenet').className = 'szall-uzenet' + (ok ? ' ok' : ''); }
+function potNyit(x) {
+  if (!navigator.onLine) { uzenet(L('Fixing needs an internet connection.', 'A pótláshoz internet kell.'), 'err'); return; }
+  potSor = x; potLista = [{ lajstrom: '', idegen: '', nev: '', liter: '', hobbs: '', datum: x.d.replace(/\./g, '-'), egyedi: null }];
+  $('potLepes1').hidden = !!potJelszoErtek; $('potLepes2').hidden = !potJelszoErtek; $('potLepes3').hidden = true;
+  $('potJelszo').value = ''; potUz('');
+  $('potInfo').innerHTML = `<span>${L('Date', 'Dátum')}</span><b>${potEsc(x.d)}</b>` +
+    `<span>${L('Meter', 'Óraállás')}</span><b>${fmt(x.e)} → ${fmt(x.z)}</b>` +
+    `<span>${L('Quantity', 'Mennyiség')}</span><b style="color:var(--narancs)">${fmt(x.l)} l</b>`;
+  if (potJelszoErtek) potRajz();
+  $('potAblak').hidden = false;
+}
+function potBezar() { $('potAblak').hidden = true; potSor = null; }
+function potMaradek() {                                     // the last part gets what the others leave
+  const elotte = potLista.slice(0, -1).reduce((a, r) => a + (szam(r.liter) || 0), 0);
+  return Math.round((potSor.l - elotte) * 100) / 100;
+}
+function potRajz() {
+  const box = $('potReszek'); box.innerHTML = '';
+  const opciok = $('lajstrom').innerHTML;
+  const ma = new Date(), maStr = ma.getFullYear() + '-' + String(ma.getMonth() + 1).padStart(2, '0') + '-' + String(ma.getDate()).padStart(2, '0');
+  potLista.forEach((r, i) => {
+    const utolso = i === potLista.length - 1;
+    const d = document.createElement('div'); d.className = 'pot-resz';
+    d.innerHTML = `<div class="pot-resz-fej"><span>${L('Refuel', 'Tankolás')} ${i + 1}</span>${potLista.length > 1 ? `<button type="button" data-t="del" aria-label="${L('Remove', 'Törlés')}">✕</button>` : ''}</div>
+      <label>${L('Aircraft Registration', 'Lajstromjel')}</label><select data-t="lajstrom">${opciok}</select>
+      <div data-t="idegenBox" ${r.lajstrom === 'IDEGEN' ? '' : 'hidden'}><label>${L('Foreign aircraft registration', 'Idegen gép lajstromjele')}</label><input data-t="idegen" type="text" autocomplete="off" value="${potEsc(r.idegen)}" placeholder="${L('e.g. D-EABC', 'pl. D-EABC')}"></div>
+      <label>${L('Name', 'Név')}</label><input data-t="nev" type="text" autocomplete="off" value="${potEsc(r.nev)}">
+      <div class="pot-ket">
+        <div><label>${L('Litres', 'Liter')}${utolso && potLista.length > 1 ? ' (' + L('rest', 'maradék') + ')' : ''}</label><input data-t="liter" type="text" inputmode="decimal" ${utolso ? 'readonly' : ''} value="${utolso ? fmt(potMaradek()) : potEsc(r.liter)}"></div>
+        <div><label>Hobbs ${L('(optional)', '(nem kötelező)')}</label><input data-t="hobbs" type="text" inputmode="decimal" value="${potEsc(r.hobbs)}"></div>
+      </div>
+      <label>${L('Date of the refuel', 'A tankolás dátuma')}</label><input data-t="datum" type="date" max="${maStr}" value="${potEsc(r.datum)}">
+      <div class="pot-egyedi" data-t="egyedi"></div>`;
+    const q = t => d.querySelector(`[data-t="${t}"]`);
+    q('lajstrom').value = r.lajstrom;
+    const egyediRajzResz = () => {
+      const box2 = q('egyedi'); box2.className = 'pot-egyedi'; box2.innerHTML = '';
+      const ceg = r.lajstrom && r.lajstrom !== 'IDEGEN' ? egyediCegLaj(r.lajstrom) : null;
+      if (!ceg) { r.egyedi = false; return; }
+      if (!ceg.kerdez) { r.egyedi = true; box2.innerHTML = L(`Deducted from <b>${potEsc(ceg.nev)}</b>'s private stock`, `Levonódik a(z) <b>${potEsc(ceg.nev)}</b> egyedi készletéből`); return; }
+      if (r.egyedi !== true && r.egyedi !== false) r.egyedi = null;
+      box2.innerHTML = L(`Deduct from <b>${potEsc(ceg.nev)}</b>'s private stock?`, `Vonódjon a(z) <b>${potEsc(ceg.nev)}</b> egyedi készletéből?`) +
+        `<div class="ek-gombok"><button type="button" data-v="1" class="${r.egyedi === true ? 'val' : ''}">${L('Yes', 'Igen')}</button><button type="button" data-v="0" class="${r.egyedi === false ? 'val' : ''}">${L('No', 'Nem')}</button></div>`;
+      box2.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { r.egyedi = b.dataset.v === '1'; potUz(''); egyediRajzResz(); }));
+    };
+    q('lajstrom').addEventListener('change', e => { r.lajstrom = e.target.value; r.egyedi = null; q('idegenBox').hidden = r.lajstrom !== 'IDEGEN'; egyediRajzResz(); });
+    q('idegen').addEventListener('input', e => { r.idegen = e.target.value; });
+    q('nev').addEventListener('input', e => { r.nev = e.target.value; });
+    q('hobbs').addEventListener('input', e => { r.hobbs = e.target.value; });
+    q('datum').addEventListener('input', e => { r.datum = e.target.value; });
+    if (!utolso) q('liter').addEventListener('input', e => { r.liter = e.target.value; potFrissit(); });
+    if (q('del')) q('del').addEventListener('click', () => { potLista.splice(i, 1); potRajz(); });
+    egyediRajzResz();
+    box.append(d);
+  });
+  potFrissit();
+}
+function potFrissit() {                                      // keep the last part's "rest" and the balance line up to date
+  const m = potMaradek(), mezok = $('potReszek').querySelectorAll('[data-t="liter"]');
+  if (mezok.length) mezok[mezok.length - 1].value = fmt(m);
+  const el = $('potMaradek');
+  if (potLista.length === 1) { el.textContent = ''; el.className = 'pot-maradek'; return; }
+  el.textContent = m > 0 ? L(`Last refuel gets the rest: ${fmt(m)} l · total ${fmt(potSor.l)} l`, `Az utolsó tankolás a maradékot kapja: ${fmt(m)} l · összesen ${fmt(potSor.l)} l`)
+                         : L(`The litres above are more than ${fmt(potSor.l)} l`, `A fenti literek többek, mint ${fmt(potSor.l)} l`);
+  el.className = 'pot-maradek ' + (m > 0 ? 'jo' : 'rossz');
+}
+$('potUjResz').addEventListener('click', () => {
+  if (potLista.length >= 10) return;
+  const ut = potLista[potLista.length - 1];
+  ut.liter = '';                                           // the former last part becomes editable
+  potLista.push({ lajstrom: '', idegen: '', nev: '', liter: '', hobbs: '', datum: potSor.d.replace(/\./g, '-'), egyedi: null });
+  potRajz();
+  const r = $('potReszek').querySelectorAll('.pot-resz'); r[r.length - 2].querySelector('[data-t="liter"]').focus();
+});
+$('potBezar').addEventListener('click', potBezar);
+$('potOk').addEventListener('click', potBezar);
+$('potAblak').addEventListener('click', e => { if (e.target === $('potAblak')) potBezar(); });
+$('potJelszo').addEventListener('keydown', e => { if (e.key === 'Enter') $('potBelep').click(); });
+$('potBelep').addEventListener('click', async () => {
+  const j = $('potJelszo').value;
+  if (!j) { potUz(L('Enter the password.', 'Írd be a jelszót.')); return; }
+  potUz(L('Checking…', 'Ellenőrzés…'), true); $('potBelep').disabled = true;
+  try {
+    const d = await szPost({ action: 'jelszo', jelszo: j });
+    if (!d.ok) throw new Error(hibaFord(d.hiba) || L('Wrong password.', 'Hibás jelszó.'));
+    potJelszoErtek = j; potUz(''); $('potLepes1').hidden = true; $('potLepes2').hidden = false; potRajz();
+  } catch (e) { potUz(e.message); }
+  finally { $('potBelep').disabled = false; }
+});
+$('potMent').addEventListener('click', async () => {
+  const m = potMaradek(); let hiba = '';
+  const reszek = potLista.map((r, i) => {
+    const utolso = i === potLista.length - 1, liter = utolso ? m : szam(r.liter), hobbs = String(r.hobbs).trim();
+    if (!r.lajstrom || (r.lajstrom === 'IDEGEN' && !String(r.idegen).trim()) || !String(r.nev).trim() || !(liter > 0)) hiba = hiba || L(`Refuel ${i + 1}: fill in registration, name and litres.`, `${i + 1}. tankolás: add meg a lajstromot, a nevet és a litert.`);
+    if (hobbs && isNaN(szam(hobbs))) hiba = hiba || L(`Refuel ${i + 1}: invalid Hobbs.`, `${i + 1}. tankolás: érvénytelen Hobbs.`);
+    if (r.egyedi === null) hiba = hiba || L(`Refuel ${i + 1}: answer the private stock question.`, `${i + 1}. tankolás: válaszolj az egyedi készlet kérdésre.`);
+    return { lajstrom: r.lajstrom, idegen: r.idegen, nev: String(r.nev).trim(), liter, hobbs: hobbs ? szam(hobbs) : '', datum: String(r.datum || '').replace(/-/g, '.'), egyedi: r.egyedi === true };
+  });
+  if (!hiba && potLista.length > 1 && !(m > 0)) hiba = L(`The litres must add up to ${fmt(potSor.l)} l.`, `A literek összege legyen ${fmt(potSor.l)} l.`);
+  if (hiba) { potUz(hiba); enterDataHang(); return; }
+  $('potMent').disabled = true; potUz(L('Saving…', 'Mentés…'), true);
+  try {
+    const d = await szPost({ action: 'potlas', jelszo: potJelszoErtek, id: potSor.i, reszek });
+    if (!d.ok) {
+      if (/password/i.test(d.hiba || '')) { potJelszoErtek = ''; $('potLepes2').hidden = true; $('potLepes1').hidden = false; }
+      throw new Error(hibaFord(d.hiba) || L('Unknown error', 'Ismeretlen hiba'));
+    }
+    potUz('');
+    $('potLepes2').hidden = true; $('potLepes3').hidden = false;
+    $('potKeszSzoveg').textContent = L(`${fmt(potSor.l)} l recorded as ${d.darab} refuel${d.darab > 1 ? 's' : ''}. Stock and meter unchanged.`, `${fmt(potSor.l)} l rögzítve ${d.darab} tankolásként. A készlet és az óraállás nem változott.`);
+    betolt();
+  } catch (e) { potUz(L('Error: ', 'Hiba: ') + e.message); }
+  finally { $('potMent').disabled = false; }
+});
+
 function naploRajz() {
   const lista = DEMO_ADAT ? naplo.concat(demoNaplo()) : naplo;
   const box = $('naploLista'); box.innerHTML = '';
@@ -1166,6 +1335,11 @@ function naploRajz() {
     if (x.z) add(s2, '', L('Meter ', 'Óraállás ') + (x.e ? fmt(x.e) + ' → ' : '') + fmt(x.z));
     if (x.varo) add(s2, '', L('⏳ waiting to upload', '⏳ feltöltésre vár'));
     if (x.f) { const a = add(s2, '', L('📷 photo', '📷 fotó'), 'a'); a.href = x.f; a.target = '_blank'; a.rel = 'noopener'; }
+    if (x.g === 'UNRECORDED' && x.i) {
+      sor.classList.add('kimaradt');
+      const g = add(s2, 'potlas-gomb', L('🔧 Fix', '🔧 Pótlás'), 'button'); g.type = 'button';
+      g.addEventListener('click', () => potNyit(x));
+    }
     sor.append(s1, s2); box.append(sor);
   });
 }

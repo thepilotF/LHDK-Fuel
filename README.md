@@ -139,3 +139,12 @@ A táblázat, az e-mailek és a lajstromok nem változnak; az „UNRECORDED” j
 - Az appban a 4. fül (Egyedi készlet): cégenként skála (vásárolt) a maradékkal; a cégre koppintva a hozzá tartozó tankolások.
   Ideiglenesen „Tesztelés alatt” figyelmeztetés jelenik meg (kikapcsolás: `EGYEDI_TESZT = false`).
 - Vásárlás/feltöltés: a „Vásárolt készlet (l)” cellát kell növelni.
+
+## UNRECORDED pótlása telefonról (v2.2.0-tól)
+- A Tankolási naplóban az UNRECORDED sorok narancs keretet és egy **🔧 Pótlás** gombot kapnak.
+- Jelszó: ugyanaz, mint a szállításnál (Beállítások B6), ugyanazzal a próbálkozás-védelemmel.
+- A pótló ablakban 1–10 tankolásra bontható a hiány (**+ Újabb tankolás**): lajstrom (idegen gép is), név, liter, Hobbs (nem kötelező), dátum, egyedi készlet (ugyanazzal a kérdezési szabállyal, mint mentéskor).
+  Az utolsó tankolás automatikusan a maradékot kapja; a literek összegének ki kell adnia az eredeti mennyiséget.
+- A script az UNRECORDED sort átírja (és szükség esetén alá újabb sorokat szúr be) úgy, hogy az óraállás-lánc folytonos marad.
+  A literek összege, a készlet és az utolsó óraállás **nem változik**. Megjegyzés: „Pótolva az appból <dátum> … (eredetileg UNRECORDED X l)”.
+- Már pótolt sort nem ír felül; csak internettel működik.

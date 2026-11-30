@@ -384,7 +384,7 @@
 <body>
 <main>
   <h1>LHDK Avgas Refueling</h1>
-  <div class="copyright">© 2026 LHDK Fuel App by Adam Fulop <span class="verzio">v2.2.0</span></div>
+  <div class="copyright">© 2026 LHDK Fuel App by Adam Fulop <span class="verzio">v2.2.1</span></div>
 
   <div class="felso-sor">
     <section class="card tartaly-kartya" id="tartalyKartya">
@@ -746,7 +746,7 @@ function hibaFord(h) {
     [/^Missing meter reading after filling\.$/, 'Hiányzik a betöltés utáni óraállás.'],
     [/^This entry was not found\.$/, 'Ez a bejegyzés nem található.'], [/^This entry has already been fixed\.$/, 'Ezt a bejegyzést már pótolták.'],
     [/^Add 1 to 10 refuels\.$/, '1–10 tankolást adj meg.'],
-    [/^The parts must add up to (.+) l \(now (.+) l\)\.$/, 'A részek összege legyen $1 l (most $2 l).'],
+    [/^The parts are more than (.+) l \(now (.+) l\)\.$/, 'A részek összege több, mint $1 l (most $2 l).'],
     [/^Meter reading after filling \((.+)\) is lower than the last one \((.+)\)\.$/, 'A betöltés utáni óraállás ($1) kisebb az utolsónál ($2).'],
     [/^Meter reading after filling is (.+) l above the last one.*/, 'A betöltés utáni óraállás $1 l-rel több az utolsónál – ellenőrizd.'], [/^Unknown error$/, 'Ismeretlen hiba']];
   for (const [re, hu] of T) if (re.test(h)) return h.replace(re, hu);
@@ -1205,26 +1205,32 @@ function potNyit(x) {
   $('potAblak').hidden = false;
 }
 function potBezar() { $('potAblak').hidden = true; potSor = null; }
-function potMaradek() {                                     // the last part gets what the others leave
-  const elotte = potLista.slice(0, -1).reduce((a, r) => a + (szam(r.liter) || 0), 0);
-  return Math.round((potSor.l - elotte) * 100) / 100;
+function potMaradek() {                                     // what is still unassigned (stays UNRECORDED)
+  const ossz = potLista.reduce((a, r) => a + (szam(r.liter) || 0), 0);
+  return Math.round((potSor.l - ossz) * 100) / 100;
+}
+function potKezdo(i) {                                       // meter reading where part i starts
+  return Math.round((potSor.e + potLista.slice(0, i).reduce((a, r) => a + (szam(r.liter) || 0), 0)) * 100) / 100;
 }
 function potRajz() {
   const box = $('potReszek'); box.innerHTML = '';
   const opciok = $('lajstrom').innerHTML;
   const ma = new Date(), maStr = ma.getFullYear() + '-' + String(ma.getMonth() + 1).padStart(2, '0') + '-' + String(ma.getDate()).padStart(2, '0');
   potLista.forEach((r, i) => {
-    const utolso = i === potLista.length - 1;
     const d = document.createElement('div'); d.className = 'pot-resz';
     d.innerHTML = `<div class="pot-resz-fej"><span>${L('Refuel', 'Tankolás')} ${i + 1}</span>${potLista.length > 1 ? `<button type="button" data-t="del" aria-label="${L('Remove', 'Törlés')}">✕</button>` : ''}</div>
       <label>${L('Aircraft Registration', 'Lajstromjel')}</label><select data-t="lajstrom">${opciok}</select>
       <div data-t="idegenBox" ${r.lajstrom === 'IDEGEN' ? '' : 'hidden'}><label>${L('Foreign aircraft registration', 'Idegen gép lajstromjele')}</label><input data-t="idegen" type="text" autocomplete="off" value="${potEsc(r.idegen)}" placeholder="${L('e.g. D-EABC', 'pl. D-EABC')}"></div>
       <label>${L('Name', 'Név')}</label><input data-t="nev" type="text" autocomplete="off" value="${potEsc(r.nev)}">
       <div class="pot-ket">
-        <div><label>${L('Litres', 'Liter')}${utolso && potLista.length > 1 ? ' (' + L('rest', 'maradék') + ')' : ''}</label><input data-t="liter" type="text" inputmode="decimal" ${utolso ? 'readonly' : ''} value="${utolso ? fmt(potMaradek()) : potEsc(r.liter)}"></div>
-        <div><label>Hobbs ${L('(optional)', '(nem kötelező)')}</label><input data-t="hobbs" type="text" inputmode="decimal" value="${potEsc(r.hobbs)}"></div>
+        <div><label>${L('Litres', 'Liter')}</label><input data-t="liter" type="text" inputmode="decimal" autocomplete="off" value="${potEsc(r.liter)}"></div>
+        <div><label>${L('Closing meter', 'Záró óraállás')}</label><input data-t="zaro" type="text" inputmode="decimal" autocomplete="off"></div>
       </div>
-      <label>${L('Date of the refuel', 'A tankolás dátuma')}</label><input data-t="datum" type="date" max="${maStr}" value="${potEsc(r.datum)}">
+      <div class="megj" data-t="tol"></div>
+      <div class="pot-ket">
+        <div><label>Hobbs ${L('(optional)', '(nem kötelező)')}</label><input data-t="hobbs" type="text" inputmode="decimal" value="${potEsc(r.hobbs)}"></div>
+        <div><label>${L('Date', 'Dátum')}</label><input data-t="datum" type="date" max="${maStr}" value="${potEsc(r.datum)}"></div>
+      </div>
       <div class="pot-egyedi" data-t="egyedi"></div>`;
     const q = t => d.querySelector(`[data-t="${t}"]`);
     q('lajstrom').value = r.lajstrom;
@@ -1243,29 +1249,40 @@ function potRajz() {
     q('nev').addEventListener('input', e => { r.nev = e.target.value; });
     q('hobbs').addEventListener('input', e => { r.hobbs = e.target.value; });
     q('datum').addEventListener('input', e => { r.datum = e.target.value; });
-    if (!utolso) q('liter').addEventListener('input', e => { r.liter = e.target.value; potFrissit(); });
+    q('liter').addEventListener('input', e => { r.liter = e.target.value; potFrissit(i); });
+    q('zaro').addEventListener('input', e => {                 // closing meter typed → litres = closing − start
+      const z = szam(e.target.value), k = potKezdo(i);
+      r.liter = isNaN(z) || z <= k ? '' : String(Math.round((z - k) * 100) / 100);
+      potFrissit(i, 'zaro');
+    });
     if (q('del')) q('del').addEventListener('click', () => { potLista.splice(i, 1); potRajz(); });
     egyediRajzResz();
     box.append(d);
   });
   potFrissit();
 }
-function potFrissit() {                                      // keep the last part's "rest" and the balance line up to date
-  const m = potMaradek(), mezok = $('potReszek').querySelectorAll('[data-t="liter"]');
-  if (mezok.length) mezok[mezok.length - 1].value = fmt(m);
-  const el = $('potMaradek');
-  if (potLista.length === 1) { el.textContent = ''; el.className = 'pot-maradek'; return; }
-  el.textContent = m > 0 ? L(`Last refuel gets the rest: ${fmt(m)} l · total ${fmt(potSor.l)} l`, `Az utolsó tankolás a maradékot kapja: ${fmt(m)} l · összesen ${fmt(potSor.l)} l`)
-                         : L(`The litres above are more than ${fmt(potSor.l)} l`, `A fenti literek többek, mint ${fmt(potSor.l)} l`);
-  el.className = 'pot-maradek ' + (m > 0 ? 'jo' : 'rossz');
+function potFrissit(forras, mezo) {                          // litres ↔ closing meter, and what stays UNRECORDED
+  const reszek = $('potReszek').querySelectorAll('.pot-resz');
+  potLista.forEach((r, i) => {
+    const d = reszek[i]; if (!d) return;
+    const k = potKezdo(i), l = szam(r.liter);
+    const li = d.querySelector('[data-t="liter"]'), za = d.querySelector('[data-t="zaro"]');
+    if (!(i === forras && mezo !== 'zaro')) { if (i === forras) li.value = l > 0 ? fmt(l) : ''; }
+    if (!(i === forras && mezo === 'zaro')) za.value = l > 0 ? egesz0(k + l) : '';
+    d.querySelector('[data-t="tol"]').textContent = L(`From meter ${egesz0(k)}`, `Kezdő óraállás: ${egesz0(k)}`);
+  });
+  const m = potMaradek(), el = $('potMaradek'), ossz = Math.round((potSor.l - m) * 100) / 100;
+  if (m < -0.05) { el.textContent = L(`Too much: ${fmt(ossz)} l of ${fmt(potSor.l)} l`, `Túl sok: ${fmt(ossz)} l a ${fmt(potSor.l)} l-ből`); el.className = 'pot-maradek rossz'; }
+  else if (m <= 0.05) { el.textContent = L(`All ${fmt(potSor.l)} l assigned ✓`, `Mind a ${fmt(potSor.l)} l pótolva ✓`); el.className = 'pot-maradek jo'; }
+  else { el.textContent = L(`Assigned ${fmt(ossz)} l · ${fmt(m)} l stays UNRECORDED`, `Pótolva ${fmt(ossz)} l · ${fmt(m)} l UNRECORDED marad`); el.className = 'pot-maradek'; el.style.color = 'var(--narancs)'; return; }
+  el.style.color = '';
 }
+const egesz0 = n => (Math.round(n * 100) / 100).toLocaleString(LOC, { maximumFractionDigits: 2, useGrouping: false });
 $('potUjResz').addEventListener('click', () => {
   if (potLista.length >= 10) return;
-  const ut = potLista[potLista.length - 1];
-  ut.liter = '';                                           // the former last part becomes editable
   potLista.push({ lajstrom: '', idegen: '', nev: '', liter: '', hobbs: '', datum: potSor.d.replace(/\./g, '-'), egyedi: null });
   potRajz();
-  const r = $('potReszek').querySelectorAll('.pot-resz'); r[r.length - 2].querySelector('[data-t="liter"]').focus();
+  const r = $('potReszek').querySelectorAll('.pot-resz'); r[r.length - 1].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 });
 $('potBezar').addEventListener('click', potBezar);
 $('potOk').addEventListener('click', potBezar);
@@ -1285,13 +1302,13 @@ $('potBelep').addEventListener('click', async () => {
 $('potMent').addEventListener('click', async () => {
   const m = potMaradek(); let hiba = '';
   const reszek = potLista.map((r, i) => {
-    const utolso = i === potLista.length - 1, liter = utolso ? m : szam(r.liter), hobbs = String(r.hobbs).trim();
+    const liter = szam(r.liter), hobbs = String(r.hobbs).trim();
     if (!r.lajstrom || (r.lajstrom === 'IDEGEN' && !String(r.idegen).trim()) || !String(r.nev).trim() || !(liter > 0)) hiba = hiba || L(`Refuel ${i + 1}: fill in registration, name and litres.`, `${i + 1}. tankolás: add meg a lajstromot, a nevet és a litert.`);
     if (hobbs && isNaN(szam(hobbs))) hiba = hiba || L(`Refuel ${i + 1}: invalid Hobbs.`, `${i + 1}. tankolás: érvénytelen Hobbs.`);
     if (r.egyedi === null) hiba = hiba || L(`Refuel ${i + 1}: answer the private stock question.`, `${i + 1}. tankolás: válaszolj az egyedi készlet kérdésre.`);
     return { lajstrom: r.lajstrom, idegen: r.idegen, nev: String(r.nev).trim(), liter, hobbs: hobbs ? szam(hobbs) : '', datum: String(r.datum || '').replace(/-/g, '.'), egyedi: r.egyedi === true };
   });
-  if (!hiba && potLista.length > 1 && !(m > 0)) hiba = L(`The litres must add up to ${fmt(potSor.l)} l.`, `A literek összege legyen ${fmt(potSor.l)} l.`);
+  if (!hiba && m < -0.05) hiba = L(`The litres are more than ${fmt(potSor.l)} l.`, `A literek összege több, mint ${fmt(potSor.l)} l.`);
   if (hiba) { potUz(hiba); enterDataHang(); return; }
   $('potMent').disabled = true; potUz(L('Saving…', 'Mentés…'), true);
   try {
@@ -1302,7 +1319,9 @@ $('potMent').addEventListener('click', async () => {
     }
     potUz('');
     $('potLepes2').hidden = true; $('potLepes3').hidden = false;
-    $('potKeszSzoveg').textContent = L(`${fmt(potSor.l)} l recorded as ${d.darab} refuel${d.darab > 1 ? 's' : ''}. Stock and meter unchanged.`, `${fmt(potSor.l)} l rögzítve ${d.darab} tankolásként. A készlet és az óraállás nem változott.`);
+    $('potKeszSzoveg').textContent = L(`${fmt(d.liter)} l recorded as ${d.darab} refuel${d.darab > 1 ? 's' : ''}.`, `${fmt(d.liter)} l rögzítve ${d.darab} tankolásként.`) +
+      (d.marad > 0 ? L(` ${fmt(d.marad)} l stays UNRECORDED – you can fix it later.`, ` ${fmt(d.marad)} l UNRECORDED marad – később pótolható.`) : '') +
+      L(' Stock and meter unchanged.', ' A készlet és az óraállás nem változott.');
     betolt();
   } catch (e) { potUz(L('Error: ', 'Hiba: ') + e.message); }
   finally { $('potMent').disabled = false; }

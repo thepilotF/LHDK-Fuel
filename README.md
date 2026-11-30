@@ -144,7 +144,8 @@ A táblázat, az e-mailek és a lajstromok nem változnak; az „UNRECORDED” j
 - A Tankolási naplóban az UNRECORDED sorok narancs keretet és egy **🔧 Pótlás** gombot kapnak.
 - Jelszó: ugyanaz, mint a szállításnál (Beállítások B6), ugyanazzal a próbálkozás-védelemmel.
 - A pótló ablakban 1–10 tankolásra bontható a hiány (**+ Újabb tankolás**): lajstrom (idegen gép is), név, liter, Hobbs (nem kötelező), dátum, egyedi készlet (ugyanazzal a kérdezési szabállyal, mint mentéskor).
-  Az utolsó tankolás automatikusan a maradékot kapja; a literek összegének ki kell adnia az eredeti mennyiséget.
+  Tankolásonként a **litert vagy a záró óraállást** kell megadni (a másikat kiszámolja; a kezdő óraállás az előző tankolás végétől indul).
+  Ha nem az egész hiány pótolható, a maradék **UNRECORDED marad** a lánc végén, és később külön pótolható. Többet, mint a hiány, nem enged.
 - A script az UNRECORDED sort átírja (és szükség esetén alá újabb sorokat szúr be) úgy, hogy az óraállás-lánc folytonos marad.
   A literek összege, a készlet és az utolsó óraállás **nem változik**. Megjegyzés: „Pótolva az appból <dátum> … (eredetileg UNRECORDED X l)”.
 - Már pótolt sort nem ír felül; csak internettel működik.

@@ -167,13 +167,18 @@
   .tartaly-kartya > svg { width:clamp(62px, 20vw, 92px); flex:none; }
   .tartaly-adat { flex:1; min-width:0; }
   .tartaly-kartya { position:relative; overflow:hidden; }
-  .tartaly-adat { position:relative; z-index:1; }
-  .jobb-sav { position:absolute; right:clamp(6px, 2vw, 12px); bottom:clamp(6px, 2vw, 12px); pointer-events:none; }
-  /* club logo: soft, faded into the card (transparent towards the text) */
-  .klub-logo { display:block; width:clamp(40px, 12vw, 54px); height:auto; opacity:.95;
-               -webkit-mask-image:linear-gradient(135deg, transparent 18%, rgba(0,0,0,.5) 38%, #000 58%);
-                       mask-image:linear-gradient(135deg, transparent 18%, rgba(0,0,0,.5) 38%, #000 58%);
+  .tartaly-adat { position:relative; z-index:1; flex:0 1 auto; }
+  /* club logo: fills the free space on the right, fading out towards the numbers (never behind them) */
+  .jobb-sav { flex:1 1 0; min-width:0; align-self:stretch; display:flex; align-items:center; justify-content:flex-end; pointer-events:none; }
+  .klub-logo { display:block; width:auto; height:auto; max-width:100%; max-height:min(100%, 150px); opacity:.95;
+               -webkit-mask-image:linear-gradient(90deg, transparent 0%, rgba(0,0,0,.35) 22%, rgba(0,0,0,.8) 42%, #000 58%);
+                       mask-image:linear-gradient(90deg, transparent 0%, rgba(0,0,0,.35) 22%, rgba(0,0,0,.8) 42%, #000 58%);
                animation:logo-be 1.2s ease-out both; }
+  /* very narrow card: small logo in the corner instead */
+  .tartaly-kartya.szuk .jobb-sav { position:absolute; right:clamp(6px, 2vw, 12px); bottom:clamp(6px, 2vw, 12px); flex:none; }
+  .tartaly-kartya.szuk .klub-logo { width:clamp(40px, 12vw, 54px); max-height:none;
+               -webkit-mask-image:linear-gradient(135deg, transparent 18%, rgba(0,0,0,.5) 38%, #000 58%);
+                       mask-image:linear-gradient(135deg, transparent 18%, rgba(0,0,0,.5) 38%, #000 58%); }
   @media (prefers-color-scheme: dark) { .klub-logo { filter:brightness(1.55) saturate(1.15); } }
   :root[data-theme="dark"] .klub-logo { filter:brightness(1.55) saturate(1.15); }
   @keyframes logo-be { from { opacity:0; transform:scale(.9) rotate(-8deg); } to { opacity:.95; transform:none; } }
@@ -445,7 +450,7 @@
 <body>
 <main>
   <h1>LHDK Avgas Refueling</h1>
-  <div class="copyright">© 2026 LHDK Fuel App by Adam Fulop <span class="verzio">v2.4.1</span></div>
+  <div class="copyright">© 2026 LHDK Fuel App by Adam Fulop <span class="verzio">v2.4.2</span></div>
 
   <div class="felso-sor">
     <section class="card tartaly-kartya" id="tartalyKartya">
@@ -1535,6 +1540,7 @@ function tartaly(liter) {
     if (p < 1) requestAnimationFrame(lep);
   })(t0);
   $('keszletSzoveg').dataset.v = liter;
+  if (typeof logoHely === 'function') requestAnimationFrame(logoHely);
 }
 
 function szamol() { /* the Fuel pumped card now only shows the saved refuel (see pumpaMutat) */ }
@@ -2013,6 +2019,15 @@ async function ebrenTart() {
 ebrenTart();
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') ebrenTart(); });
 ['pointerdown', 'keydown'].forEach(t => document.addEventListener(t, ebrenTart, { passive: true }));
+
+// --- Club logo: big on the right when there is room, small corner logo on very narrow cards ---
+function logoHely() {
+  const k = $('tartalyKartya'), sav = k && k.querySelector('.jobb-sav'); if (!sav) return;
+  k.classList.remove('szuk');
+  if (sav.clientWidth < 56) k.classList.add('szuk');
+}
+try { new ResizeObserver(logoHely).observe($('tartalyKartya')); } catch (e) { window.addEventListener('resize', logoHely); }
+setTimeout(logoHely, 0);
 
 // --- Start ---
 function datumKartya() {

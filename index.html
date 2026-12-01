@@ -166,8 +166,18 @@
   .tartaly-kartya { display:flex; align-items:center; gap:clamp(10px, 3.5vw, 16px); padding:14px clamp(10px, 3.5vw, 16px); }
   .tartaly-kartya > svg { width:clamp(62px, 20vw, 92px); flex:none; }
   .tartaly-adat { flex:1; min-width:0; }
-  .jobb-sav { margin-left:auto; align-self:stretch; display:flex; flex-direction:column; align-items:flex-end; justify-content:space-between; gap:8px; }
-  .klub-logo { flex:none; width:96px; max-height:90px; object-fit:contain; }
+  .tartaly-kartya { position:relative; overflow:hidden; }
+  .tartaly-adat { position:relative; z-index:1; }
+  .jobb-sav { position:absolute; right:clamp(6px, 2vw, 12px); bottom:clamp(6px, 2vw, 12px); pointer-events:none; }
+  /* club logo: soft, faded into the card (transparent towards the text) */
+  .klub-logo { display:block; width:clamp(40px, 12vw, 54px); height:auto; opacity:.95;
+               -webkit-mask-image:linear-gradient(135deg, transparent 18%, rgba(0,0,0,.5) 38%, #000 58%);
+                       mask-image:linear-gradient(135deg, transparent 18%, rgba(0,0,0,.5) 38%, #000 58%);
+               animation:logo-be 1.2s ease-out both; }
+  @media (prefers-color-scheme: dark) { .klub-logo { filter:brightness(1.55) saturate(1.15); } }
+  :root[data-theme="dark"] .klub-logo { filter:brightness(1.55) saturate(1.15); }
+  @keyframes logo-be { from { opacity:0; transform:scale(.9) rotate(-8deg); } to { opacity:.95; transform:none; } }
+  @media (prefers-reduced-motion: reduce) { .klub-logo { animation:none; } }
   .trend { width:64px; text-align:right; --trend-szin:var(--narancs); }
   .trend[data-irany="up"]   { --trend-szin:var(--piros); }
   .trend[data-irany="down"] { --trend-szin:var(--zold); }
@@ -181,7 +191,7 @@
   @media (prefers-reduced-motion: reduce) { .trend .nyil { animation:none; } }
   .trend-szo { font-size:.72rem; font-weight:700; margin-top:0; color:var(--trend-szin); transition:color .8s; }
   .trend-cim { font-size:.55rem; line-height:1.25; color:var(--muted); margin-top:2px; }
-  @media (max-width:400px) { .klub-logo { width:72px; } }
+
   .tartaly-adat h2 { font-size:.95rem; margin:0 0 4px; color:var(--muted); font-weight:600; }
   .repcsi-tolt { width:46px; height:46px; display:block; }
   .repcsi-tolt.kicsi { width:30px; height:30px; display:inline-block; vertical-align:middle; }
@@ -435,7 +445,7 @@
 <body>
 <main>
   <h1>LHDK Avgas Refueling</h1>
-  <div class="copyright">© 2026 LHDK Fuel App by Adam Fulop <span class="verzio">v2.4.0</span></div>
+  <div class="copyright">© 2026 LHDK Fuel App by Adam Fulop <span class="verzio">v2.4.1</span></div>
 
   <div class="felso-sor">
     <section class="card tartaly-kartya" id="tartalyKartya">
@@ -462,8 +472,7 @@
       </div>
       <div class="jobb-sav">
   
-        <!-- Club logo: upload it as logo.png next to index.html in the GitHub repo -->
-        <img class="klub-logo" src="logo.png" alt="Malév Repülőklub" onerror="this.remove()">
+        <img class="klub-logo" src="logo.png" alt="Malév Aero Club" onerror="this.remove()">
       </div>
     </section>
     <button type="button" class="card szall-csempe" id="szallCsempe" aria-label="Fuel delivery (password protected)">

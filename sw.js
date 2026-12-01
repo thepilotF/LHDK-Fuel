@@ -1,8 +1,8 @@
 // LHDK Fuel App – service worker: the app opens and works without internet.
 // Pages: network first (always the newest version), cached copy when offline.
 // Requests to the Google Apps Script backend are never cached here (the app keeps its own data cache + outbox).
-const CACHE = 'lhdk-fuel-v2';
-const ALAP = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+const CACHE = 'lhdk-fuel-v3';
+const ALAP = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './logo.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ALAP)).then(() => self.skipWaiting()));

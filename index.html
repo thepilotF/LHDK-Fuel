@@ -417,7 +417,7 @@
 <body>
 <main>
   <h1>LHDK Avgas Refueling</h1>
-  <div class="copyright">© 2026 LHDK Fuel App by Adam Fulop <span class="verzio">v2.3.0</span></div>
+  <div class="copyright">© 2026 LHDK Fuel App by Adam Fulop <span class="verzio">v2.3.1</span></div>
 
   <div class="felso-sor">
     <section class="card tartaly-kartya" id="tartalyKartya">
@@ -1262,15 +1262,7 @@ function szoRajz(anim) {
     </div>
     ${gl.length ? `<div class="szo-alcim">${L('By aircraft', 'Gépenként')}</div>` + gl.map(([g, l]) =>
       `<div class="szo-gep"><b>${e(gepNev(g))}</b><div class="gs"><u class="${g === 'UNRECORDED' ? 'kim' : ''}" data-w="${(l / max * 100).toFixed(1)}"></u></div><em><strong>${fmt(Math.round(l))} l</strong> · ${tank > 0 ? Math.round(l / tank * 100) : 0}%</em></div>`).join('') : ''}
-    <div class="szo-alcim">${L('Refuels since the delivery', 'Tankolások a szállítás óta')}</div>
-    <div class="naplo-lista szo-lista" id="szoLista"></div>`;
-  const lista = $('szoLista');
-  if (!(d.tetelek || []).length) lista.innerHTML = '<div class="naplo-ures">' + L('No refuels since the delivery yet.', 'A szállítás óta még nem volt tankolás.') + '</div>';
-  (d.tetelek || []).forEach((x, i) => {
-    const sor = naploSorElem(Object.assign({}, x, { g: gepNev(x.g) }));
-    if (anim) sor.style.animationDelay = (0.5 + Math.min(i, 15) * 0.06) + 's';
-    lista.append(sor);
-  });
+`;
   const vegso = () => {
     $('szoSav').style.width = Math.min(100, arany * 100).toFixed(1) + '%';
     box.querySelectorAll('.szo-gep u').forEach((u, i) => { u.style.transitionDelay = (0.2 + i * 0.08) + 's'; u.style.width = u.dataset.w + '%'; });
@@ -1279,7 +1271,6 @@ function szoRajz(anim) {
     box.querySelectorAll('.szo-sav u, .szo-gep u').forEach(u => { u.style.transition = 'none'; });
     vegso(); return;
   }
-  lista.classList.add('anim');
   requestAnimationFrame(() => requestAnimationFrame(vegso));
   const kezd = performance.now(), cel = Math.round(tank), sz = $('szoSzamlalo');
   const lep = most => { const p = Math.min(1, (most - kezd) / 1400), v = 1 - Math.pow(1 - p, 3);

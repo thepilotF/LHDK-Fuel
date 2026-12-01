@@ -152,5 +152,5 @@ A táblázat, az e-mailek és a lajstromok nem változnak; az „UNRECORDED” j
 
 ## Szállítás óta (v2.3.0-tól)
 - Az alsó fülek közül a bal szélső: **Szállítás** – a legutóbbi üzemanyag-érkezés adatai (mennyiség, átvevő, óraállás betöltés után,
-  beüzemelési kifolyás, tartály előtte → utána, szállítólevél fotó), és animáltan az azóta tankolt mennyiség: összesen, gépenként és tételesen (lajstrom, név).
+  beüzemelési kifolyás, tartály előtte → utána, szállítólevél fotó), és animáltan az azóta tankolt mennyiség: összesen és gépenként (a tételes lista a Tankolási naplóban van).
 - „Azóta” = a betöltés utáni óraállás fölötti tankolások (régebbi szállításnál a rögzítés ideje szerint). A beüzemelési kifolyás nem számít bele, az UNRECORDED igen.

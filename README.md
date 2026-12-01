@@ -154,3 +154,12 @@ A táblázat, az e-mailek és a lajstromok nem változnak; az „UNRECORDED” j
 - Az alsó fülek közül a bal szélső: **Szállítás** – a legutóbbi üzemanyag-érkezés adatai (mennyiség, átvevő, óraállás betöltés után,
   beüzemelési kifolyás, tartály előtte → utána, szállítólevél fotó), és animáltan az azóta tankolt mennyiség: összesen és gépenként (a tételes lista a Tankolási naplóban van).
 - „Azóta” = a betöltés utáni óraállás fölötti tankolások (régebbi szállításnál a rögzítés ideje szerint). A beüzemelési kifolyás nem számít bele, az UNRECORDED igen.
+
+## Átfejtés gépből gépbe (v2.5.0-tól)
+- A Szállítás csempe alatt kis **⇄ Átfejtés** gomb (ugyanaz a jelszó, mint a szállításnál).
+- Rögzíti: honnan (lajstrom), hova (lajstrom), liter, dátum, név, megjegyzés → **Átfejtések** lap. A kutat, a tartály készletét és az óraállást nem érinti.
+- Egyedi készlet:
+  - ha a **honnan** gép egyedi készletes cégé (pl. HA-BFD → Nemes-Török, HA-SEP → Szilágyi), a leszívott mennyiség **jóváíródik** nekik (a klub tartozik);
+  - ha a **hova** gép egyedi készletes cégé: CuvAir / Nemes-Török esetén rákérdez (Igen = terheli, Nem = klubköltség, pl. vontatás), HA-SEP / HA-SBL esetén automatikusan terheli;
+  - klubgép (pl. HA-BAT) → klubköltség.
+- A Tankolási naplóban ⇄ jellel jelenik meg; a havi tortadiagramon a hova gépnél fogyasztás, a honnan gépnél levonás.

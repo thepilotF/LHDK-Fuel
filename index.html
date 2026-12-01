@@ -345,6 +345,19 @@
   .szall-csempe { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:8px; padding:12px 6px 10px;
                   text-align:center; cursor:pointer; color:var(--text); font:inherit; }
   .szall-csempe:active { transform:translateY(1px); }
+  .szall-oszlop { display:flex; flex-direction:column; gap:6px; min-width:0; }
+  .szall-oszlop .szall-csempe { flex:1; margin:0; }
+  .atf-gomb { margin:0; padding:6px 4px; display:flex; align-items:center; justify-content:center; gap:4px; font:inherit; font-size:.66rem;
+              text-transform:uppercase; letter-spacing:.04em; color:var(--muted); cursor:pointer; white-space:nowrap; overflow:hidden; }
+  .atf-gomb span { font-size:.95rem; color:var(--accent); }
+  .atf-gomb:active { transform:translateY(1px); }
+  .atf-ket { display:grid; grid-template-columns:1fr auto 1fr; gap:6px; align-items:end; }
+  .atf-ket .nyil { font-size:1.4rem; color:var(--accent); padding-bottom:10px; }
+  .atf-hatas { margin-top:12px; padding:10px 12px; border-radius:10px; background:var(--bg); border:1px solid var(--line); font-size:.9rem; line-height:1.4; }
+  .atf-hatas:empty { display:none; }
+  .atf-hatas div + div { margin-top:6px; }
+  .naplo-sor.atfejtes .gg::before { content:'⇄ '; color:var(--accent); }
+  .naplo-sor.atfejtes .ll { color:var(--accent); }
   .szall-lakat { width:26px; height:30px; margin-bottom:auto; margin-top:2px; opacity:.45; }
   .szall-lakat .l-kengyel { fill:none; stroke:var(--muted); stroke-width:3; stroke-linecap:round; }
   .szall-lakat .l-test { fill:var(--muted); }
@@ -451,7 +464,7 @@
 <body>
 <main>
   <h1>LHDK Avgas Refueling</h1>
-  <div class="copyright">© 2026 LHDK Fuel App by Adam Fulop <span class="verzio">v2.4.3</span></div>
+  <div class="copyright">© 2026 LHDK Fuel App by Adam Fulop <span class="verzio">v2.5.0</span></div>
 
   <div class="felso-sor">
     <section class="card tartaly-kartya" id="tartalyKartya">
@@ -481,6 +494,7 @@
         <img class="klub-logo" src="logo.png" alt="Malév Aero Club" onerror="this.remove()">
       </div>
     </section>
+    <div class="szall-oszlop">
     <button type="button" class="card szall-csempe" id="szallCsempe" aria-label="Fuel delivery (password protected)">
       <svg class="szall-lakat" viewBox="0 0 24 28" aria-hidden="true">
         <path d="M6.5 12 V8 a5.5 5.5 0 0 1 11 0 V12" class="l-kengyel"/>
@@ -505,6 +519,8 @@
       </svg>
       <span class="szall-szoveg"><b id="szallCsempeSzoveg">Fuel delivery</b></span>
     </button>
+    <button type="button" class="card atf-gomb" id="atfGomb" aria-label="Fuel transfer between aircraft (password protected)"><span aria-hidden="true">⇄</span> <b id="atfGombSzoveg">Transfer</b></button>
+    </div>
   </div>
 
   <form class="card" id="urlap" autocomplete="off" novalidate>
@@ -679,6 +695,45 @@
   </div>
 </div>
 
+<!-- Fuel transfer between aircraft (password = fuel delivery password) -->
+<div class="szall-hatter" id="atfAblak" hidden>
+  <div class="szall-panel" role="dialog" aria-modal="true" aria-labelledby="atfCim">
+    <div class="szall-fej"><b id="atfCim">Fuel transfer</b><button type="button" class="szall-x" id="atfBezar" aria-label="Close">✕</button></div>
+    <div class="szall-lepes" id="atfLepes1">
+      <label for="atfJelszo">Password</label>
+      <input id="atfJelszo" type="password" autocomplete="off">
+      <button type="button" class="szall-gomb" id="atfBelep">Unlock</button>
+    </div>
+    <div class="szall-lepes" id="atfLepes2" hidden>
+      <p class="megj" id="atfMagyaraz" style="margin:0 0 4px">Fuel drained from one aircraft and put into another. The pump and the tank are not affected.</p>
+      <div class="atf-ket">
+        <div><label for="atfHonnan">From</label><select id="atfHonnan"></select></div>
+        <div class="nyil">→</div>
+        <div><label for="atfHova">To</label><select id="atfHova"></select></div>
+      </div>
+      <div class="atf-ket" id="atfIdegenSor" hidden>
+        <div><input id="atfHonnanIdegen" type="text" autocomplete="off" placeholder="e.g. D-EABC" hidden></div><div></div>
+        <div><input id="atfHovaIdegen" type="text" autocomplete="off" placeholder="e.g. D-EABC" hidden></div>
+      </div>
+      <div class="pot-ket">
+        <div><label for="atfLiter">Litres</label><input id="atfLiter" type="text" inputmode="decimal" autocomplete="off"></div>
+        <div><label for="atfDatum">Date</label><input id="atfDatum" type="date"></div>
+      </div>
+      <label for="atfNev">Name</label><input id="atfNev" type="text" autocomplete="name">
+      <label for="atfMegj">Note (optional)</label><input id="atfMegj" type="text" autocomplete="off" placeholder="e.g. jerrycan, estimated">
+      <div class="atf-hatas" id="atfHatas"></div>
+      <button type="button" class="szall-gomb" id="atfMent">Save</button>
+    </div>
+    <div class="szall-lepes" id="atfLepes3" hidden>
+      <div class="szall-kesz">✓</div>
+      <div style="text-align:center;font-size:1.2rem;font-weight:800" id="atfKeszCim">Transfer saved</div>
+      <p style="text-align:center;color:var(--muted);line-height:1.45" id="atfKeszSzoveg"></p>
+      <button type="button" class="szall-gomb" id="atfOk">OK</button>
+    </div>
+    <div class="szall-uzenet" id="atfUzenet"></div>
+  </div>
+</div>
+
 <!-- Private stock: temporary "under test" notice -->
 <div class="szall-hatter" id="tesztAblak" hidden>
   <div class="szall-panel" role="alertdialog" aria-modal="true" aria-labelledby="tesztCim">
@@ -778,6 +833,10 @@ const STATIK = {
   'Received by': 'Átvevő', 'Delivery note photo': 'Szállítólevél fotó', '📷 Take photo': '📷 Fotó készítése', 'New photo': 'Új fotó',
   'New tank quantity': 'Új készlet', 'Meter reading after filling': 'Óraállás a betöltés után', 'Start-up spill': 'Beüzemelési kifolyás', 'Done': 'Kész', 'Loading…': 'Betöltés…',
   'Since the last delivery': 'A legutóbbi szállítás óta',
+  'Fuel transfer': 'Átfejtés gépből gépbe', 'From': 'Honnan', 'To': 'Hova', 'Litres': 'Liter', 'Note (optional)': 'Megjegyzés (nem kötelező)',
+  'Transfer saved': 'Átfejtés rögzítve', 'e.g. jerrycan, estimated': 'pl. kanna, becsült',
+  'Fuel drained from one aircraft and put into another. The pump and the tank are not affected.': 'Egyik gépből leszívott, másik gépbe töltött üzemanyag. A kutat és a tartályt nem érinti.',
+  'Fuel transfer between aircraft (password protected)': 'Átfejtés gépből gépbe (jelszóval védett)',
   'Private stock': 'Egyedi készletek', 'Fix UNRECORDED': 'UNRECORDED pótlása', '+ Add another refuel': '+ Újabb tankolás', 'Fixed': 'Pótolva', 'Yes': 'Igen', 'No': 'Nem', 'Under test': 'Tesztelés alatt',
   'This feature is still being tested – the figures in it do not reflect reality.': 'Ez a funkció még tesztelés alatt áll – a benne szereplő adatok nem fedik a valóságot.',
   // attributes
@@ -800,6 +859,7 @@ function statikFordit() {
   const cs = document.getElementById('szallCsempeSzoveg'); if (cs) cs.textContent = 'Szállítás';   // short label fits the tile
   const ef = document.getElementById('egyediFul'); if (ef) ef.textContent = 'Egyedi készlet';
   const sf = document.getElementById('szallFul'); if (sf) sf.textContent = 'Szállítás';
+  const ag = document.getElementById('atfGombSzoveg'); if (ag) ag.textContent = 'Átfejtés';
 }
 statikFordit();
 // server messages (the server answers in English)
@@ -817,7 +877,7 @@ function hibaFord(h) {
     [/^Invalid quantity\.$/, 'Érvénytelen mennyiség.'], [/^Missing receiver name\.$/, 'Hiányzik az átvevő neve.'],
     [/^Missing delivery note photo\.$/, 'Hiányzik a szállítólevél fotója.'],
     [/^Missing meter reading after filling\.$/, 'Hiányzik a betöltés utáni óraállás.'],
-    [/^This entry was not found\.$/, 'Ez a bejegyzés nem található.'], [/^This entry has already been fixed\.$/, 'Ezt a bejegyzést már pótolták.'],
+    [/^This entry was not found\.$/, 'Ez a bejegyzés nem található.'], [/^The two aircraft must be different\.$/, 'A két gép nem lehet ugyanaz.'], [/^This entry has already been fixed\.$/, 'Ezt a bejegyzést már pótolták.'],
     [/^Add 1 to 10 refuels\.$/, '1–10 tankolást adj meg.'],
     [/^The parts are more than (.+) l \(now (.+) l\)\.$/, 'A részek összege több, mint $1 l (most $2 l).'],
     [/^Meter reading after filling \((.+)\) is lower than the last one \((.+)\)\.$/, 'A betöltés utáni óraállás ($1) kisebb az utolsónál ($2).'],
@@ -1197,6 +1257,7 @@ function naploSorElem(x) {
   if (x.h !== null && x.h !== undefined) add(s2, '', 'Hobbs ' + fmt(x.h));
   if (x.z) add(s2, '', L('Meter ', 'Óraállás ') + (x.e ? fmt(x.e) + ' → ' : '') + fmt(x.z));
   if (x.varo) add(s2, '', L('⏳ waiting to upload', '⏳ feltöltésre vár'));
+  if (x.at) { sor.classList.add('atfejtes'); if (x.l < 0) s1.querySelector('.ll').textContent = '+' + fmt(-x.l) + ' l'; }
   sor.append(s1, s2); return sor;
 }
 
@@ -1311,6 +1372,88 @@ function szoRajz(anim) {
     if (sz) sz.textContent = fmt(Math.round(cel * v)) + ' l'; if (p < 1) requestAnimationFrame(lep); };
   requestAnimationFrame(lep);
 }
+
+// --- Fuel transfer between aircraft (drained from one, put into another; pump and tank not affected) ---
+let atfJelszoErtek = '', atfEgyedi = null;
+function atfUz(t, ok) { $('atfUzenet').textContent = t || ''; $('atfUzenet').className = 'szall-uzenet' + (ok ? ' ok' : ''); }
+function atfNyit() {
+  if (!navigator.onLine) { uzenet(L('A transfer needs an internet connection.', 'Az átfejtéshez internet kell.'), 'err'); return; }
+  const opc = $('lajstrom').innerHTML;
+  $('atfHonnan').innerHTML = opc; $('atfHova').innerHTML = opc;
+  ['atfHonnanIdegen', 'atfHovaIdegen', 'atfLiter', 'atfMegj'].forEach(id => { $(id).value = ''; $(id).hidden = /Idegen$/.test(id) ? true : $(id).hidden; });
+  $('atfIdegenSor').hidden = true;
+  const m = new Date(), k = n => String(n).padStart(2, '0'), maStr = m.getFullYear() + '-' + k(m.getMonth() + 1) + '-' + k(m.getDate());
+  $('atfDatum').value = maStr; $('atfDatum').max = maStr;
+  $('atfNev').value = (() => { try { return localStorage.getItem('nev') || ''; } catch (e) { return ''; } })() || $('nev').value || '';
+  atfEgyedi = null; atfHatas(); atfUz('');
+  $('atfLepes1').hidden = !!atfJelszoErtek; $('atfLepes2').hidden = !atfJelszoErtek; $('atfLepes3').hidden = true;
+  $('atfJelszo').value = '';
+  $('atfAblak').hidden = false;
+}
+function atfBezar() { $('atfAblak').hidden = true; }
+function atfHatas() {                                        // what this transfer means for the private stocks
+  const h = $('atfHonnan').value, t = $('atfHova').value, box = $('atfHatas');
+  $('atfHonnanIdegen').hidden = h !== 'IDEGEN'; $('atfHovaIdegen').hidden = t !== 'IDEGEN';
+  $('atfIdegenSor').hidden = h !== 'IDEGEN' && t !== 'IDEGEN';
+  const e = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const l = szam($('atfLiter').value), ls = l > 0 ? fmt(l) + ' l' : L('the litres', 'a liter');
+  const cH = h && h !== 'IDEGEN' ? egyediCegLaj(h) : null, cT = t && t !== 'IDEGEN' ? egyediCegLaj(t) : null;
+  const sorok = [];
+  if (cH) sorok.push(L(`➕ ${ls} credited to <b>${e(cH.nev)}</b> – the club owes them this fuel.`, `➕ ${ls} jóváírás <b>${e(cH.nev)}</b> egyedi készletén – a klub tartozik nekik ezzel az üzemanyaggal.`));
+  if (cT && cT.kerdez) {
+    sorok.push(`<div>${L(`Charge <b>${e(cT.nev)}</b>'s private stock for this flight?`, `Terhelje ez a <b>${e(cT.nev)}</b> egyedi készletét?`)}
+      <div class="ek-gombok" style="display:flex;gap:8px;margin-top:6px"><button type="button" class="${atfEgyedi === true ? 'val' : ''}" data-v="1">${L('Yes', 'Igen')}</button><button type="button" class="${atfEgyedi === false ? 'val' : ''}" data-v="0">${L('No – club cost', 'Nem – klubköltség')}</button></div></div>`);
+  } else if (cT) sorok.push(L(`➖ ${ls} charged to <b>${e(cT.nev)}</b>'s private stock.`, `➖ ${ls} levonódik a(z) <b>${e(cT.nev)}</b> egyedi készletéből.`));
+  else if (t && (!cH || h !== t)) sorok.push(L('Club aircraft – club cost, no private stock is charged.', 'Klubgép – klubköltség, egyedi készletet nem terhel.'));
+  box.innerHTML = h && t ? sorok.map(x => x.startsWith('<div>') ? x : `<div>${x}</div>`).join('') : '';
+  box.className = 'atf-hatas pot-egyedi' + (cT && cT.kerdez && atfEgyedi === null && box.dataset.hiba ? ' hiba' : '');
+  box.querySelectorAll('button[data-v]').forEach(b => b.addEventListener('click', () => { atfEgyedi = b.dataset.v === '1'; delete box.dataset.hiba; atfUz(''); atfHatas(); }));
+}
+['atfHonnan', 'atfHova'].forEach(id => $(id).addEventListener('change', () => { atfEgyedi = null; atfHatas(); }));
+$('atfLiter').addEventListener('input', atfHatas);
+$('atfGomb').addEventListener('click', atfNyit);
+$('atfBezar').addEventListener('click', atfBezar);
+$('atfOk').addEventListener('click', atfBezar);
+$('atfAblak').addEventListener('click', e => { if (e.target === $('atfAblak')) atfBezar(); });
+$('atfJelszo').addEventListener('keydown', e => { if (e.key === 'Enter') $('atfBelep').click(); });
+$('atfBelep').addEventListener('click', async () => {
+  const j = $('atfJelszo').value;
+  if (!j) { atfUz(L('Enter the password.', 'Írd be a jelszót.')); return; }
+  atfUz(L('Checking…', 'Ellenőrzés…'), true); $('atfBelep').disabled = true;
+  try {
+    const d = await szPost({ action: 'jelszo', jelszo: j });
+    if (!d.ok) throw new Error(hibaFord(d.hiba) || L('Wrong password.', 'Hibás jelszó.'));
+    atfJelszoErtek = j; atfUz(''); $('atfLepes1').hidden = true; $('atfLepes2').hidden = false;
+  } catch (e) { atfUz(e.message); }
+  finally { $('atfBelep').disabled = false; }
+});
+$('atfMent').addEventListener('click', async () => {
+  const h = $('atfHonnan').value, t = $('atfHova').value, l = szam($('atfLiter').value), nev = $('atfNev').value.trim();
+  const hI = $('atfHonnanIdegen').value.trim(), tI = $('atfHovaIdegen').value.trim();
+  const cT = t && t !== 'IDEGEN' ? egyediCegLaj(t) : null;
+  let hiba = '';
+  if (!h || !t || (h === 'IDEGEN' && !hI) || (t === 'IDEGEN' && !tI) || !(l > 0) || !nev) hiba = L('Fill in both aircraft, the litres and the name.', 'Add meg mindkét gépet, a litert és a nevet.');
+  else if (h === t && h !== 'IDEGEN') hiba = L('The two aircraft must be different.', 'A két gép nem lehet ugyanaz.');
+  else if (cT && cT.kerdez && atfEgyedi === null) { hiba = L('Answer the private stock question.', 'Válaszolj az egyedi készlet kérdésre.'); $('atfHatas').dataset.hiba = '1'; atfHatas(); }
+  if (hiba) { atfUz(hiba); enterDataHang(); return; }
+  $('atfMent').disabled = true; atfUz(L('Saving…', 'Mentés…'), true);
+  try {
+    const d = await szPost({ action: 'atfejtes', jelszo: atfJelszoErtek, honnan: h, honnanIdegen: hI, hova: t, hovaIdegen: tI, liter: l, nev,
+                             datum: $('atfDatum').value.replace(/-/g, '.'), megj: $('atfMegj').value.trim(), egyedi: atfEgyedi === true });
+    if (!d.ok) {
+      if (/password/i.test(d.hiba || '')) { atfJelszoErtek = ''; $('atfLepes2').hidden = true; $('atfLepes1').hidden = false; }
+      throw new Error(hibaFord(d.hiba) || L('Unknown error', 'Ismeretlen hiba'));
+    }
+    atfUz(''); $('atfLepes2').hidden = true; $('atfLepes3').hidden = false;
+    const r = [L(`${fmt(d.liter)} l: ${d.honnan} → ${d.hova}.`, `${fmt(d.liter)} l: ${d.honnan} → ${d.hova}.`)];
+    if (d.jovair) r.push(L(`${d.jovair.nev}: +${fmt(d.liter)} l credited (balance ${fmt(Math.round(d.jovair.maradt))} l).`, `${d.jovair.nev}: +${fmt(d.liter)} l jóváírva (egyenleg ${fmt(Math.round(d.jovair.maradt))} l).`));
+    if (d.terhel) r.push(L(`${d.terhel.nev}: −${fmt(d.liter)} l charged (balance ${fmt(Math.round(d.terhel.maradt))} l).`, `${d.terhel.nev}: −${fmt(d.liter)} l terhelve (egyenleg ${fmt(Math.round(d.terhel.maradt))} l).`));
+    r.push(L('Tank stock and meter unchanged.', 'A tartály készlete és az óraállás nem változott.'));
+    $('atfKeszSzoveg').textContent = r.join(' ');
+    betolt();
+  } catch (e) { atfUz(L('Error: ', 'Hiba: ') + e.message); }
+  finally { $('atfMent').disabled = false; }
+});
 
 // --- UNRECORDED fix: split one UNRECORDED row into 1…10 real refuels (liters and meter chain stay the same) ---
 let potSor = null, potJelszoErtek = '', potLista = [];
@@ -1477,6 +1620,7 @@ function naploRajz() {
     if (x.z) add(s2, '', L('Meter ', 'Óraállás ') + (x.e ? fmt(x.e) + ' → ' : '') + fmt(x.z));
     if (x.varo) add(s2, '', L('⏳ waiting to upload', '⏳ feltöltésre vár'));
     if (x.f) { const a = add(s2, '', L('📷 photo', '📷 fotó'), 'a'); a.href = x.f; a.target = '_blank'; a.rel = 'noopener'; }
+    if (x.at) { sor.classList.add('atfejtes'); if (x.m) add(s2, '', '📝 ' + x.m); }
     if (x.g === 'UNRECORDED' && x.i) {
       sor.classList.add('kimaradt');
       const g = add(s2, 'potlas-gomb', L('🔧 Fix', '🔧 Pótlás'), 'button'); g.type = 'button';
